@@ -1,6 +1,6 @@
 import { IWorldOptions, setWorldConstructor, World } from "@cucumber/cucumber";
 import { AllPagesObject } from "../pages/all-pages-object";
-import { BrowserContext, Locator, Page } from "@playwright/test";
+import { APIResponse, BrowserContext, Locator, Page } from "@playwright/test";
 
 export interface CucumberWorldConstructorParams {
     parameters: { [key: string]: string };
@@ -12,7 +12,15 @@ export interface ICustomWorld extends World {
     entry?: string;
     totp?: string;
     context?: BrowserContext;
-    closedBoards?: Locator
+    closedBoards?: Locator;
+    apiResponse?: APIResponse;
+    boardId?: string;
+    listId?: string;
+    listName?: string;
+    cardId?: string;
+    createdBoardIds?: string[];
+    createdListIds?: string[];
+    createdCardIds?: string[];
 }
 
 export class CustomWorld extends World implements ICustomWorld {
@@ -25,6 +33,14 @@ export class CustomWorld extends World implements ICustomWorld {
     page?: Page | undefined;
     pagesObj?: AllPagesObject | undefined;
     closedBoards?: Locator | undefined;
+    apiResponse?: APIResponse | undefined;
+    boardId?: string | undefined;
+    listId?: string | undefined;
+    listName?: string | undefined;
+    cardId?: string | undefined;
+    createdBoardIds?: string[] | undefined;
+    createdListIds?: string[] | undefined;
+    createdCardIds?: string[] | undefined;
 }
 
 setWorldConstructor(CustomWorld);

@@ -1,24 +1,22 @@
-Feature: Trello Cards
+@crud
+Feature: Trello Card Management
 
-Scenario: Create a new Cards
-Given Send Post Request to create a new card in the list as 'Update the Test Suite'
-Then the response status code should be 200
-Then the response should be in JSON format
-Then expect the response to contain id property and name property as 'Update the Test Suite'
+  Scenario: Create a new card in a list
+    Given an existing Trello list is available
+    When I create a card named "Update the Test Suite" in the list
+    Then the card "Update the Test Suite" should be created successfully
 
-Scenario: Get a Card
-Given Send Get Request to retrieve the card from the list
-Then the response status code should be 200
-Then the response should be in JSON format
-Then expect the response to contain id property and name property as 'Update the Test Suite'
+  Scenario: Retrieve an existing card
+    Given a card named "Update the Test Suite" exists in the list
+    When I retrieve the card details
+    Then the retrieved card should have the name "Update the Test Suite"
 
-Scenario: Update a Card
-Given Send Put Request to update the name of card from the list as 'Refactor the test cases'
-Then the response status code should be 200
-Then the response should be in JSON format
-Then expect the response to contain id property and name property as 'Refactor the test cases'
+  Scenario: Rename an existing card
+    Given a card named "Update the Test Suite" exists in the list
+    When I rename the card to "Refactor the test cases"
+    Then the card should be renamed to "Refactor the test cases"
 
-Scenario: Delete a Card
-Given Send Delete Request to delete the card from the list
-Then the response status code should be 200
-Then the response should be in JSON format
+  Scenario: Delete an existing card
+    Given a card named "Refactor the test cases" exists in the list
+    When I delete the card
+    Then the card should no longer exist
