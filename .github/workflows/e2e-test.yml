@@ -41,8 +41,6 @@ jobs:
           --ipc=host \
           -e TRELLO_API_KEY="${{ secrets.TRELLO_API_KEY }}" \
           -e TRELLO_API_TOKEN="${{ secrets.TRELLO_API_TOKEN }}" \
-          -e TRELLO_BOARD_ID="${{ secrets.TRELLO_BOARD_ID }}" \
-          -e TRELLO_BOARD_LIST_ID="${{ secrets.TRELLO_BOARD_LIST_ID }}" \
           -e TRELLO_LOGIN_EMAIL="${{ secrets.TRELLO_LOGIN_EMAIL }}" \
           -e TRELLO_LOGIN_PASSWORD="${{ secrets.TRELLO_LOGIN_PASSWORD }}" \
           -e TRELLO_2FA_SETUP_KEY="${{ secrets.TRELLO_2FA_SETUP_KEY }}" \

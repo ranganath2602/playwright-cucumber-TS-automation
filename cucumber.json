@@ -1,18 +1,40 @@
 {
-    "default":{
-        "formatOptions":{
-            "snippetInterface": "async-await"
-        },
-        "features": ["src/test/features/*.feature"],
-        "publishQuite": true,
-        "dryRun": false,
-        "require":[
-            "src/test/steps/*.ts",
-            "src/test/steps/shared/*.ts",
-            "src/test/support/*.ts"
-        ],
-        "requireModule":[
-            "ts-node/register"
-        ]
-    }
+  "default": {
+    "formatOptions": {
+      "snippetInterface": "async-await"
+    },
+    "paths": ["src/test/features/*.feature"],
+    "dryRun": false,
+    "require": [
+      "src/test/steps/*.ts",
+      "src/test/support/*.ts"
+    ],
+    "requireModule": ["ts-node/register"]
+  },
+  "ui": {
+    "formatOptions": {
+      "snippetInterface": "async-await"
+    },
+    "paths": ["src/test/features/*.ui.feature"],
+    "tags": "@ui",
+    "require": [
+      "src/test/steps/trello-login.step.ts",
+      "src/test/steps/trello-2fa.step.ts",
+      "src/test/steps/trello-board.step.ts",
+      "src/test/support/*.ts"
+    ],
+    "requireModule": ["ts-node/register"]
+  },
+  "api": {
+    "formatOptions": {
+      "snippetInterface": "async-await"
+    },
+    "paths": ["src/test/features/*.api.feature"],
+    "tags": "@crud",
+    "require": [
+      "src/test/steps/trello-api.step.ts",
+      "src/test/support/custom-world.ts"
+    ],
+    "requireModule": ["ts-node/register"]
+  }
 }

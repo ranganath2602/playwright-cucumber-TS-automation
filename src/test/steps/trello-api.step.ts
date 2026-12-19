@@ -1,11 +1,15 @@
 import { After, AfterAll, BeforeAll, Given, Then, When, setDefaultTimeout } from '@cucumber/cucumber';
 import { APIRequestContext, APIResponse, expect, request } from '@playwright/test';
 import { ICustomWorld } from '../support/custom-world';
-import { key, token, trelloApiHost, trelloBoardId, trelloBoardListId } from '../utils/constants';
+import { key, token, trelloApiHost } from '../utils/constants';
 
 let apiContext: APIRequestContext;
 
 setDefaultTimeout(60000);
+
+function uniqueName(prefix: string): string {
+    return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
 
 function authParams(extra: Record<string, string | boolean> = {}): Record<string, string | boolean> {
     return { key, token, ...extra };
@@ -32,9 +36,18 @@ async function createBoard(world: ICustomWorld, boardName: string): Promise<{ id
     return body;
 }
 
+async function ensureBoard(world: ICustomWorld): Promise<string> {
+    if (world.boardId) {
+        return world.boardId;
+    }
+    const board = await createBoard(world, uniqueName('qa-api-board'));
+    return board.id;
+}
+
 async function createList(world: ICustomWorld, listName: string): Promise<{ id: string; name: string }> {
+    const boardId = await ensureBoard(world);
     const response = await apiContext.post('/1/lists', {
-        params: authParams({ idBoard: trelloBoardId, name: listName }),
+        params: authParams({ idBoard: boardId, name: listName }),
     });
     world.apiResponse = response;
     const body = await expectJsonOk<{ id: string; name: string }>(response);
@@ -44,9 +57,18 @@ async function createList(world: ICustomWorld, listName: string): Promise<{ id: 
     return body;
 }
 
+async function ensureList(world: ICustomWorld): Promise<string> {
+    if (world.listId) {
+        return world.listId;
+    }
+    const list = await createList(world, uniqueName('qa-api-list'));
+    return list.id;
+}
+
 async function createCard(world: ICustomWorld, cardName: string): Promise<{ id: string; name: string }> {
+    const listId = await ensureList(world);
     const response = await apiContext.post('/1/cards', {
-        params: authParams({ idList: trelloBoardListId, name: cardName }),
+        params: authParams({ idList: listId, name: cardName }),
     });
     world.apiResponse = response;
     const body = await expectJsonOk<{ id: string; name: string }>(response);
@@ -78,8 +100,8 @@ After({ tags: '@crud' }, async function (this: ICustomWorld) {
 // --- Boards ---
 
 Given('I am authorized to manage Trello boards', async function () {
-    expect(key).toBeTruthy();
-    expect(token).toBeTruthy();
+    expect(key, 'TRELLO_API_KEY must be configured').toBeTruthy();
+    expect(token, 'TRELLO_API_TOKEN must be configured').toBeTruthy();
 });
 
 Given('a Trello board named {string} exists', async function (this: ICustomWorld, boardName: string) {
@@ -131,12 +153,13 @@ Then('the board should no longer exist', async function (this: ICustomWorld) {
 
 // --- Lists ---
 
-Given('an existing Trello board is available', async function () {
-    expect(trelloBoardId).toBeTruthy();
+Given('an existing Trello board is available', async function (this: ICustomWorld) {
+    await ensureBoard(this);
 });
 
 Given('the Trello board has at least one existing list', async function (this: ICustomWorld) {
-    const response = await apiContext.get(`/1/boards/${trelloBoardId}/lists`, {
+    const boardId = await ensureBoard(this);
+    const response = await apiContext.get(`/1/boards/${boardId}/lists`, {
         params: authParams(),
         headers: { Accept: 'application/json' },
     });
@@ -152,7 +175,8 @@ Given('a list named {string} exists on the board', async function (this: ICustom
 });
 
 When('I retrieve the lists on the board', async function (this: ICustomWorld) {
-    this.apiResponse = await apiContext.get(`/1/boards/${trelloBoardId}/lists`, {
+    expect(this.boardId, 'Expected a boardId in scenario context').toBeTruthy();
+    this.apiResponse = await apiContext.get(`/1/boards/${this.boardId}/lists`, {
         params: authParams(),
         headers: { Accept: 'application/json' },
     });
@@ -226,8 +250,8 @@ Then('the list should be marked as archived', async function (this: ICustomWorld
 
 // --- Cards ---
 
-Given('an existing Trello list is available', async function () {
-    expect(trelloBoardListId).toBeTruthy();
+Given('an existing Trello list is available', async function (this: ICustomWorld) {
+    await ensureList(this);
 });
 
 Given('a card named {string} exists in the list', async function (this: ICustomWorld, cardName: string) {
