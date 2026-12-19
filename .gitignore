@@ -12,4 +12,6 @@ failure.png
 codegen-output.ts
 /screenshots/
 auth-state.json
-.agents/MEMORY.md
+.agents/
+AGENTS.md
+specs/

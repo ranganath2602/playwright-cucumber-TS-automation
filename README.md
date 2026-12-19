@@ -59,10 +59,16 @@ npm run test:ui:ci
 ```
 
 ## Test Results
-- Test results will be saved in the `test-results/` directory.
+- Failure screenshots are saved in the `screenshots/` directory.
+- Failure Playwright traces (`*_trace.zip`) are saved in the `test-results/` directory.
 - Playwright reports will be saved in the `playwright-report/` directory.
 
 ## Debugging
+- To inspect a failure trace in Playwright Trace Viewer:
+  ```bash
+  npx playwright show-trace test-results/<trace-file>.zip
+  ```
+  (Or use `npm run trace -- test-results/<trace-file>.zip`.)
 - To debug tests, run them in headed (non-headless) mode — the browser window will be visible:
   ```bash
   npm run test:ui
