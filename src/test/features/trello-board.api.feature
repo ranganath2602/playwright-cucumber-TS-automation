@@ -1,27 +1,17 @@
 @crud
-Feature: Trello Board (API)
+Feature: Trello Board Management
 
-Scenario: Create a board
-Given Send POST Request to create a new board as 'trello-qa-board'
-Then the response status code should be 200
-Then the response should be in JSON format
-Then the board name should be updated to 'trello-qa-board'
+  Scenario: Create a new board
+    Given I am authorized to manage Trello boards
+    When I create a board named "trello-qa-board"
+    Then the board "trello-qa-board" should be created successfully
 
-Scenario: Update a board
-Given Send POST Request to create a new board as 'trello-qa-board1'
-When Send PUT Request to update the board to "playwright-auto-qa-board"
-Then the response status code should be 200
-Then the response should be in JSON format
-Then the board name should be updated to 'playwright-auto-qa-board'
+  Scenario: Rename an existing board
+    Given a Trello board named "trello-qa-board1" exists
+    When I rename the board to "playwright-auto-qa-board"
+    Then the board should be renamed to "playwright-auto-qa-board"
 
-Scenario: Delete a board
-Given Send POST Request to create a new board as 'trello-qa-board2'
-When Send Delete Request to the board
-Then the response status code should be 200
-
-Scenario: Close the boards
-Given Login to your Trello Account
-When Switch to Project Workspace
-Then Close the 'trello-qa-board' board
-When Switch to Project Workspace
-Then Close the 'playwright-auto-qa-board' board
+  Scenario: Delete an existing board
+    Given a Trello board named "trello-qa-board2" exists
+    When I delete the board
+    Then the board should no longer exist

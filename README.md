@@ -25,8 +25,6 @@ This project uses Playwright and Cucumber for end-to-end testing of Trello funct
      ```env
      TRELLO_API_KEY=your_trello_api_key
      TRELLO_API_TOKEN=your_trello_api_token
-     TRELLO_BOARD_ID=your_trello_board_id
-     TRELLO_BOARD_LIST_ID=your_trello_board_list_id
      TRELLO_LOGIN_EMAIL=your_trello_email
      TRELLO_LOGIN_PASSWORD=your_trello_password
      TRELLO_2FA_SETUP_KEY=your_trello_2fa_setup_key

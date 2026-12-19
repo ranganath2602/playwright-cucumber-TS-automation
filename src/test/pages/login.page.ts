@@ -35,14 +35,37 @@ export class LoginPage extends BasePage {
     );
   }
 
+  private async dismissUpdatesPopup(timeoutMs: number): Promise<void> {
+    const dismissButton = this.page.getByRole('button', { name: 'Dismiss' });
+    const viewUpdatesButton = this.page.getByRole('button', { name: 'View updates' });
+    const dismissed = await dismissButton
+      .waitFor({ state: 'visible', timeout: timeoutMs })
+      .then(() => true)
+      .catch(() => false);
+    if (dismissed) {
+      await dismissButton.click();
+      return;
+    }
+
+    const updatesShown = await viewUpdatesButton
+      .waitFor({ state: 'visible', timeout: 2000 })
+      .then(() => true)
+      .catch(() => false);
+    if (updatesShown) {
+      await viewUpdatesButton.click();
+      await this.page.getByRole('button', { name: 'Close dialog' }).click();
+    }
+  }
+
   public async loginToTrelloAccount() {
-    await this.page.goto(trelloUIHost);
+    await this.page.goto(trelloUIHost, { waitUntil: 'domcontentloaded', timeout: 60000 });
 
     const needsLogin = await this.homePageLoginBtn
-      .waitFor({ state: 'visible', timeout: 5000 })
+      .waitFor({ state: 'visible', timeout: 10000 })
       .then(() => true)
       .catch(() => false);
     if (!needsLogin) {
+      await this.dismissUpdatesPopup(3000);
       return;
     }
 
@@ -80,24 +103,7 @@ export class LoginPage extends BasePage {
       await otpLoginButton.click();
     }
 
-    const dismissButton = this.page.getByRole('button', { name: 'Dismiss' });
-    const viewUpdatesButton = this.page.getByRole('button', { name: 'View updates' });
-    const dismissed = await dismissButton
-      .waitFor({ state: 'visible', timeout: 10000 })
-      .then(() => true)
-      .catch(() => false);
-    if (dismissed) {
-      await dismissButton.click();
-    } else {
-      const updatesShown = await viewUpdatesButton
-        .waitFor({ state: 'visible', timeout: 3000 })
-        .then(() => true)
-        .catch(() => false);
-      if (updatesShown) {
-        await viewUpdatesButton.click();
-        await this.page.getByRole('button', { name: 'Close dialog' }).click();
-      }
-    }
+    await this.dismissUpdatesPopup(10000);
   }
 
   public async clearClosedBoards() {
